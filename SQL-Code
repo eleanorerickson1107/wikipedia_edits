@@ -1,1 +1,41 @@
+--number of edits by year
+SELECT 
+  EXTRACT(YEAR FROM TIMESTAMP_MICROS(timestamp)) AS row_year,
+  COUNT(*) AS row_count
+FROM 
+  `bigquery-public-data.samples.wikipedia`
+WHERE 
+  timestamp > 0
+GROUP BY 
+  row_year
+ORDER BY 
+  row_year;
 
+--Trying to try out making the raw (for now 0207-2008)
+-- Step 1: Drop the dataset and all its contents in a single statement
+DROP SCHEMA IF EXISTS `tornado-1107.wikipedia_data` CASCADE;
+
+-- Step 2: Recreate the dataset in the US multi-region
+CREATE SCHEMA `tornado-1107.wikipedia_data`
+OPTIONS(location="US");
+
+-- Step 3: Create and populate your table matching the raw epoch seconds format
+CREATE TABLE `tornado-1107.wikipedia_data.wikipedia_2007`
+PARTITION BY DATE(timestamp_col)
+CLUSTER BY id
+AS
+SELECT
+  id,
+  TIMESTAMP_SECONDS(timestamp) AS timestamp_col,
+  title,
+  language,
+  reversion_id,
+  contributor_id,
+  contributor_ip,
+  contributor_username,
+  is_bot
+FROM 
+  `bigquery-public-data.samples.wikipedia`
+WHERE 
+  timestamp >= UNIX_SECONDS(TIMESTAMP('2007-01-01 00:00:00')) 
+  AND timestamp < UNIX_SECONDS(TIMESTAMP('2008-01-01 00:00:00'));
