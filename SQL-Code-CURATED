@@ -141,3 +141,66 @@ FROM
 
 --These two datasets will be used to also find out "what" articles are being edited
 
+--I want to count rows that has contributor_ip, contributor_id, and contributor_username has something inside. 
+--it can be one, two or of those. 
+--if all three have nothing, then it doesn't get counted
+
+SELECT
+  COUNTIF(
+    contributor_ip IS NOT NULL
+    OR contributor_id IS NOT NULL
+    OR contributor_username IS NOT NULL
+  ) AS populated_contributor_rows
+FROM
+  `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008`;
+
+--out result is 149992805, it's not 149993547, so we have some rows to eliminate as they won't answer our questions
+
+--I'm starting with this code:
+SELECT
+  COUNTIF(
+    contributor_ip IS NULL
+    AND contributor_id IS NULL
+    AND contributor_username IS NULL
+  ) AS eliminated_rows
+FROM
+  `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008`;
+--I will expect 742 rows to be eliminated and 149992805 rows remaining
+
+--so I made a new table called `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008_filtered`
+--this is the "who" dataset
+
+CREATE OR REPLACE TABLE
+  `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008_filtered` AS
+SELECT
+  *
+FROM
+  `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008`
+WHERE
+  contributor_ip IS NOT NULL
+  OR contributor_id IS NOT NULL
+  OR contributor_username IS NOT NULL;
+
+  select count(*) from `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008_filtered`;
+
+--the count result was 149992805, it matched my expected row count!
+
+--now we will make another datasets: curated with contributor_ip being expected
+--I will not expect the totals to add up, I understand there may be duplicates (especially if one row has all three recorded)
+--These curated datasets CANNOT be combined under any circumstances
+
+--this is our "where" table:
+CREATE OR REPLACE TABLE
+  `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008_ip` AS
+SELECT
+  *
+FROM
+  `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008_filtered`
+WHERE
+  contributor_ip IS NOT NULL;
+select count(*) from `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008_ip`;
+
+--final count of 36810506 rows, same count we got earlier when finding out how many rows had something in the contributor_ip
+
+--our "who" will just be this: `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008_filtered`, 
+--as long as contributor_username/contributor_id/contributor_ip
