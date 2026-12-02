@@ -1,0 +1,143 @@
+--I am going to create a table to start off that only selects the columns I care about
+CREATE TABLE IF NOT EXISTS `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008`
+CLUSTER BY id
+AS
+SELECT
+  id,
+  TIMESTAMP_SECONDS(timestamp) AS timestamp_col,
+  title,
+  language,
+  reversion_id,
+  contributor_id,
+  contributor_ip,
+  contributor_username,
+  is_bot
+FROM 
+  `tornado-1107.wikipedia_views.wikipedia_2007_2009`
+--this was about 17 GB to run and my query exceeded, I may have a billing problem (that I resolved but maybe not correctly?)
+--update, I fought and had to accept the $300 credit but now the query ran :)
+
+--now I'm going to make two new tables: English only articles and all languages. 
+-- I'm going to first try a test run to get the count of English articles so I know what the dataset documents it as
+
+SELECT
+  `language`,
+  COUNT(*) AS row_count
+FROM
+  `tornado-1107.wikipedia_views.wikipedia_2007_2009`
+GROUP BY
+  `language`
+ORDER BY
+  `language`;
+
+--after running this query, the language column was all blank. I assumed at first there was an error when I selected the columns only 
+--I view the table and all the rows had blank languages
+--so I went back to the raw dataset and got the same results
+SELECT
+  `language`,
+  COUNT(*) AS row_count
+FROM
+  `tornado-1107.wikipedia_views.wikipedia_2007_2009`
+GROUP BY
+  `language`
+ORDER BY
+  `language`;
+--I did the big guns, back to the actual table (whatever, I got the $300 credit why not investigate for fun)
+--It turns out in the ENTIRE dataset, language was ALL blank.
+
+SELECT
+  `language`,
+  COUNT(*) AS row_count
+FROM
+  `bigquery-public-data.samples.wikipedia`
+GROUP BY
+  `language`
+ORDER BY
+  `language`;
+--*note, it seems like language is a reserved word, I tested both language and `language` and got the same results
+
+--this means, I am unable to investigate based on article language
+--sure, I guess I can take a guess what language a word may be from the article title
+--but at the same time, some laguages may have the same words with same or even different meaning
+
+--From this piece of information, this tells me that id and title for the articles must be put together 
+--(because some languages may have the same words with the same meaning or even different) 
+
+--now I want to ensure now :
+--I know id, title, and contributor_ip has stuff filled (honestly, great! They contain great and minimal information all by themselves!)
+--but I'm seeing all NULLS in revision_id, contributor_id, contributor usernamae, and is_bot
+--if they are all NULL, what's the point of keeping all these columns? (save some space)
+
+--I'm going to do a count of all rows and then all nulls alongside. If the number of Nulls and row count are equal, I will elminate the column
+SELECT
+  COUNT(*) AS row_count
+FROM
+  `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008`;
+--for the `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008` the row count is 149993547
+
+SELECT
+  COUNTIF(reversion_id IS NULL) AS null_reversion_id_count
+FROM
+  `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008`;
+--revision_id that is null 149993547, elminated
+
+SELECT
+  COUNTIF(is_bot IS NULL) AS null_is_bot_count
+FROM
+  `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008`;
+149993547
+--is_bot that is null 149993547, elminated (disappointing, would've been great tea)
+
+SELECT
+  COUNTIF(contributor_id IS NULL) AS null_contributor_id_count
+FROM
+  `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008`;
+--contributor_id that is null 36811248, not elminated
+
+
+SELECT
+  COUNTIF(contributor_username IS NULL) AS null_contributor_username_count
+FROM
+  `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008`;
+--contributor_username that is null 36811248, not elminated
+
+--we are eliminating is_bot, language and revision_id, this will become part of the curated set.
+
+--now that we learned how important id is (especially finding out language is conpletely blank), 
+--I would like to eliminate all rows with no id, first I'm going to count to get an idea what chunk I'm getting rid of
+
+SELECT
+  COUNTIF(id IS NULL) AS null_id_count
+FROM
+  `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008`;
+
+-- Result was 0, good start but we're not out of the woods yet
+
+SELECT
+  COUNT(id) AS non_null_id_count
+FROM
+  `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008`;
+
+--149993547 was the result of how many rows has SOMETHING inside, seems like all the rows have something and is not blank nor NULL
+
+--how about ips? any missing?
+SELECT
+  COUNT(contributor_ip) AS non_null_ip_count
+FROM
+  `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008`;
+--rows with something is 36810506, some blank but not the worst
+
+--now how about title? Is it worth wasting time finding the article title if we know all the rows have an id to it?
+SELECT
+  COUNT(title) AS non_null_title_count
+FROM
+  `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008`;
+--okay we have a 149993547 row count, I won't worry about wasting time
+
+--I'm going to make two curated datasets:
+--one that has every data row: to find out "who" is editing:
+--any row with no contributor_ip, contributor_username, and/or contributor_id will be out
+--one with ip address to find out "where" is the editing taking place (ip address can trace this) and might as well join less rows
+
+--These two datasets will be used to also find out "what" articles are being edited
+
