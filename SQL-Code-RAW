@@ -1,0 +1,33 @@
+--Created a view of data from 2007-2008
+CREATE SCHEMA IF NOT EXISTS `tornado-1107.wikipedia_views`
+OPTIONS (location = 'US');
+
+CREATE OR REPLACE VIEW `tornado-1107.wikipedia_views.wikipedia_2007_2009` AS
+SELECT
+  *,
+  TIMESTAMP_SECONDS(timestamp) AS revision_timestamp
+FROM
+  `bigquery-public-data.samples.wikipedia`
+WHERE
+  timestamp >= UNIX_SECONDS(TIMESTAMP('2007-01-01 00:00:00 UTC'))
+  AND timestamp < UNIX_SECONDS(TIMESTAMP('2009-01-01 00:00:00 UTC'));
+
+--it did successfully run and created a dataset packed with stuff when doing a dry run (got 35 GB of data)
+
+--Next I want to test that I have data ONLY from 2007-2008
+SELECT 
+  EXTRACT(YEAR FROM TIMESTAMP_SECONDS(timestamp)) AS row_year,
+  COUNT(*) AS row_count
+FROM 
+  `tornado-1107.wikipedia_views.wikipedia_2007_2009`
+GROUP BY 
+  row_year
+ORDER BY 
+  row_year;
+
+--My results showed the counts of rows from only 2007 to 2008, exactly what I wanted. I will introduce this as my RAW dataset
+--This contains all the rows and columns the dataset initially has but filtered to 2007-2008
+
+
+
+
