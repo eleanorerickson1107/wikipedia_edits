@@ -173,7 +173,11 @@ FROM
 CREATE OR REPLACE TABLE
   `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008_filtered` AS
 SELECT
-  *
+  title,
+  id,
+  contributor_id,
+  contributor_ip,
+  contributor_username,
 FROM
   `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008`
 WHERE
@@ -201,6 +205,3 @@ WHERE
 select count(*) from `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008_ip`;
 
 --final count of 36810506 rows, same count we got earlier when finding out how many rows had something in the contributor_ip
-
---our "who" will just be this: `tornado-1107.wikipedia_views.selected_columns_wikipedia_2007-2008_filtered`, 
---as long as contributor_username/contributor_id/contributor_ip
