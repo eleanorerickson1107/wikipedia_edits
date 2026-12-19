@@ -7,7 +7,7 @@ In the project, I am going to be looking into the edits on Wikipedia Articles fr
 3. *Could the data give us a reason why some teachers and professors say "you can't use Wikipedia as a source"?* (That is a question you can answer yourself)
 
 ## About the Dataset
-This dataset is a public dataset on Big Query that contains submitted Wikipedia Edits from 2001-2010 (on Big Query: bigquery-public-data.samples.wikipedia). The dataset is from the Wikimedia Foundation. 
+This dataset is a public dataset on Big Query that contains submitted Wikipedia Edits from 2001-2010 (on Big Query: bigquery-public-data.samples.wikipedia). The dataset is from the Wikimedia Foundation. Each row of the dataset contains one submitted edit. For this dataset, I am using Coordinated Universal Time (UTC) for any groupings that involves time.
 
 ## Jupyter Notebook files
 There are two Jupyter Notebook files:
@@ -18,6 +18,7 @@ There are two Jupyter Notebook files:
 I have provided a couple .csv files for the purpose of exploring the dataset yourself.
 1. `Edits_by_Day_2007-2008.csv` is the articles that recieved the most edits in a day from 1/1/2007-12/31/2008. This is the same dataset generated in the Big Query called `tornado-1107.wikipedia_views.wikipedia_2007-2008_editted_articles_by_day` (Created: Dec 6, 2026, 21:20:40 UTC-6).
 2. `Events_by_Day_2007-2008.csv` included world events that occured from 1/1/2007-12/31/2008. This is based on my own research and based on the results from `Edits_by_Day_2007-2008.csv`. Some articles that recieved the most edits in a day may be due to Wikipedia selecting them as the article of the day, I did NOT count this as a world event. I am interested in seeing trends and how world events can impact what article ends up getting the most edits.
+3. The groupings is using Coordinated Universal Time (UTC)
 
 ## TimeStamps of Datasets
 The curated dataset, `tornado-1107.wikipedia_views.wikipedia_2007-2008_editted_articles`, was last updated (or ran) on 12/7/2026 18:47 (updated recently to add more columns but maintained same row count). Originally: 12/6/2026 20:24.
