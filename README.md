@@ -20,6 +20,12 @@ I have provided a couple .csv files for the purpose of exploring the dataset you
 2. `Events_by_Day_2007-2008.csv` included world events that occured from 1/1/2007-12/31/2008. This is based on my own research and based on the results from `Edits_by_Day_2007-2008.csv`. Some articles that recieved the most edits in a day may be due to Wikipedia selecting them as the article of the day, I did NOT count this as a world event. I am interested in seeing trends and how world events can impact what article ends up getting the most edits.
 3. The groupings is using Coordinated Universal Time (UTC)
 
+## SQL-Code folder
+This is a folder containing some scratch SQL and/or Big Query code that got me to `Wiki_Data.ipynb`. I just put any important code in there that I may or may not ended up using.
+
+## AI Use
+I used AI to help assist me in coding and any debugging. 
+
 ## TimeStamps of Datasets
 The curated dataset, `tornado-1107.wikipedia_views.wikipedia_2007-2008_editted_articles`, was last updated (or ran) on 12/7/2026 18:47 (updated recently to add more columns but maintained same row count). Originally: 12/6/2026 20:24.
 
