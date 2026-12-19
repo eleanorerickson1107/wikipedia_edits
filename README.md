@@ -6,6 +6,9 @@ In the project, I am going to be looking into the edits on Wikipedia Articles fr
 
 3. *Could the data give us a reason why some teachers and professors say "you can't use Wikipedia as a source"?* (That is a question you can answer yourself)
 
+## About the Dataset
+This dataset is a public dataset on Big Query that contains submitted Wikipedia Edits from 2001-2010 (on Big Query: bigquery-public-data.samples.wikipedia). The dataset is from the Wikimedia Foundation. 
+
 ## Jupyter Notebook files
 There are two Jupyter Notebook files:
 1. `Wiki_Data.ipnyb` is all my Big Query code. If you are interested in trying this project yourself, run the code in Big Query NOT in the Jupyter Notebook (it probably will not work). Also change out my project name `tornado-1107` to your own.
